@@ -30,15 +30,6 @@ static void draw_canvas(lv_obj_t *widget, struct status_state *state)
     // clear
     clear_canvas_white(global_logic_canvas);
 
-    char buf[16];
-
-    // Top: Peripheral and Heartbeat
-    snprintf(buf, sizeof(buf), "PER%s", (global_draw_count % 2) ? "*" : " ");
-    draw_text_big(global_logic_canvas, 0, 0, buf);
-
-    // Uptime Section
-    draw_uptime(global_logic_canvas, state, 0, 16);
-
     // Connection Section
     bool connected = zmk_split_bt_peripheral_is_connected();
     draw_text(global_logic_canvas, 0, 106, connected ? "L<=ON" : "L<OFF");

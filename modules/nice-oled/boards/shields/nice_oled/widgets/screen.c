@@ -37,11 +37,8 @@ static void draw_canvas(lv_obj_t *widget, struct status_state *state)
     // layer
     draw_layer_status(global_logic_canvas, state, global_draw_count, 0, 0);
 
-    // Uptime Section
-    draw_uptime(global_logic_canvas, state, 0, 10);
-
     // Keycode Name
-    draw_keycode_status(global_logic_canvas, state, 0, 20);
+    draw_keycode_status(global_logic_canvas, state, 0, 12);
 
     // OUTPUT USB/BT
     draw_output_status(global_logic_canvas, state, 6, 104);
