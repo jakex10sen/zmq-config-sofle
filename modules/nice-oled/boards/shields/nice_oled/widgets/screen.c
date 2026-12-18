@@ -10,8 +10,10 @@
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/events/layer_state_changed.h>
 #include <zmk/events/usb_conn_state_changed.h>
+#include <zmk/events/wpm_state_changed.h>
 #include <zmk/keymap.h>
 #include <zmk/usb.h>
+#include <zmk/wpm.h>
 
 #include "animation.h"
 #include "battery.h"
@@ -85,6 +87,27 @@ static struct status_state layer_status_get_state(const zmk_event_t *eh)
 ZMK_DISPLAY_WIDGET_LISTENER(widget_layer_status, struct status_state, layer_status_update_cb, layer_status_get_state)
 
 ZMK_SUBSCRIPTION(widget_layer_status, zmk_layer_state_changed);
+
+/** -----------------------------------------------------
+ * Corgi follows typing speed
+ **/
+
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+struct corgi_wpm_state {
+    int wpm;
+};
+
+static void corgi_wpm_update_cb(struct corgi_wpm_state state) { corgi_set_wpm(state.wpm); }
+
+static struct corgi_wpm_state corgi_wpm_get_state(const zmk_event_t *eh)
+{
+    return (struct corgi_wpm_state){.wpm = zmk_wpm_get_state()};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(widget_corgi_wpm, struct corgi_wpm_state, corgi_wpm_update_cb, corgi_wpm_get_state)
+
+ZMK_SUBSCRIPTION(widget_corgi_wpm, zmk_wpm_state_changed);
+#endif
 
 /** -----------------------------------------------------
  * Uptime timer
@@ -249,6 +272,11 @@ int zmk_widget_screen_init(struct zmk_widget_screen *screen, lv_obj_t *parent)
     widget_output_status_init();
 
     draw_canvas(screen->obj, &screen->state);
+
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+    // After draw_canvas() so the animation timer exists; starts the corgi at rest.
+    widget_corgi_wpm_init();
+#endif
 
     k_timer_start(&uptime_timer, K_MSEC(1000), K_MSEC(1000));
 

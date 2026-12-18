@@ -59,9 +59,32 @@ static void blit_i1_to_canvas_opaque(lv_obj_t *canvas, const lv_img_dsc_t *img, 
 static const lv_img_dsc_t *const *anim_frames = NULL;
 static int anim_frame_count = 0;
 
+/*
+ * The corgi follows typing speed: the tilt speeds up as WPM rises, and once WPM drops to 0
+ * it finishes the swing, stops upright and pauses the timer (no redraws while idle).
+ * Frame period = CORGI_PERIOD_MAX_MS - WPM, clamped, so ~3.8 s per swing at 30 WPM,
+ * ~1.9 s at 90 WPM and ~1 s from 120 WPM up.
+ */
+#define CORGI_PERIOD_MIN_MS 30
+#define CORGI_PERIOD_MAX_MS 150
+
+static int corgi_wpm = 0;
+static bool corgi_active = false; // set by draw_corgi(); keeps the frames out of builds that never draw it
+
+static bool corgi_at_rest(void)
+{
+    // Frames 0 and CORGI_FRAME_COUNT / 2 are the upright pose.
+    return animation_frame % (CORGI_FRAME_COUNT / 2) == 0;
+}
+
 static void anim_timer_cb(lv_timer_t *timer)
 {
     if (!global_phys_canvas || !anim_frames) return;
+
+    if (corgi_active && corgi_wpm == 0 && corgi_at_rest()) {
+        lv_timer_pause(timer);
+        return;
+    }
 
     // Advance, then draw (Opaque to clean last frame)
     animation_frame = (animation_frame + 1) % anim_frame_count;
@@ -93,7 +116,25 @@ static void start_animation(lv_obj_t *phys_canvas, const lv_img_dsc_t *const *fr
 
 void draw_animation(lv_obj_t *phys_canvas) { start_animation(phys_canvas, crystal_imgs, CRYSTAL_FRAME_COUNT); }
 
-void draw_corgi(lv_obj_t *phys_canvas) { start_animation(phys_canvas, corgi_imgs, CORGI_FRAME_COUNT); }
+void draw_corgi(lv_obj_t *phys_canvas)
+{
+    corgi_active = true;
+    start_animation(phys_canvas, corgi_imgs, CORGI_FRAME_COUNT);
+}
+
+void corgi_set_wpm(int wpm)
+{
+    corgi_wpm = wpm;
+    if (anim_timer == NULL || wpm <= 0) {
+        // At 0 WPM the timer keeps running until the head is upright, then pauses itself.
+        return;
+    }
+
+    int period = CORGI_PERIOD_MAX_MS - wpm;
+    if (period < CORGI_PERIOD_MIN_MS) period = CORGI_PERIOD_MIN_MS;
+    lv_timer_set_period(anim_timer, period);
+    lv_timer_resume(anim_timer);
+}
 
 void draw_spaceman(lv_obj_t *phys_canvas)
 {
