@@ -2,10 +2,17 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: zzuse
+      url-base: https://github.com/zzuse
   projects:
     - name: zmk
       remote: zmkfirmware
       revision: main
       import: app/west.yml
+    # Status screens for the 128x32 OLEDs. Pinned to a known commit so an
+    # upstream change can't silently break the build.
+    - name: zmk-nice-oled-zz
+      remote: zzuse
+      revision: a979714f82c2a8e79de105c60df23c5a8b458d04
   self:
     path: config
