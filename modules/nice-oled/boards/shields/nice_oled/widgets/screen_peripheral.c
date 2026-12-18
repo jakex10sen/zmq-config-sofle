@@ -53,7 +53,7 @@ static void draw_canvas(lv_obj_t *widget, struct status_state *state)
 #if IS_ENABLED(CONFIG_NICE_OLED_PERIPHERAL_CRYSTAL)
     draw_animation(phys_canvas);
 #else
-    draw_spaceman(phys_canvas);
+    draw_corgi(phys_canvas);
 #endif
     lv_obj_invalidate(phys_canvas);
 }
