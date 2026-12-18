@@ -1,4 +1,5 @@
 #include "animation.h"
+#include "../assets/corgi.h"
 #include "../assets/crystal.h"
 #include "../assets/spaceman.h"
 #include <zephyr/kernel.h>
@@ -91,6 +92,8 @@ static void start_animation(lv_obj_t *phys_canvas, const lv_img_dsc_t *const *fr
 }
 
 void draw_animation(lv_obj_t *phys_canvas) { start_animation(phys_canvas, crystal_imgs, CRYSTAL_FRAME_COUNT); }
+
+void draw_corgi(lv_obj_t *phys_canvas) { start_animation(phys_canvas, corgi_imgs, CORGI_FRAME_COUNT); }
 
 void draw_spaceman(lv_obj_t *phys_canvas)
 {

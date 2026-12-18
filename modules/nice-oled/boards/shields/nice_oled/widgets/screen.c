@@ -52,8 +52,8 @@ static void draw_canvas(lv_obj_t *widget, struct status_state *state)
     // logic canvas to physical canvas rotate
     rotate_canvas(phys_canvas, global_logic_canvas);
 
-    // Crystal direct draw on physical canvas 35+69=104
-    draw_animation(phys_canvas);
+    // Corgi direct draw on physical canvas 35+69=104
+    draw_corgi(phys_canvas);
 
     lv_obj_invalidate(phys_canvas);
 }
