@@ -1,0 +1,22 @@
+/*
+ * Right half: the nice!nano's D10 pin is dead, so the innermost column
+ * (6, Y, H, N and the knob press) is wired to D4 instead. D4 is not
+ * connected to anything on the Sofle v2 PCB.
+ *
+ * Wiring: a jumper from the nice!nano's D4 pin to the column, e.g. the
+ * column-side hot-swap pad of the 6 key.
+ *
+ * Remove this file once the controller is replaced; the shield default
+ * uses D10 for this column.
+ */
+
+&kscan0 {
+    col-gpios
+        = <&pro_micro 4 GPIO_ACTIVE_HIGH>   /* was D10 */
+        , <&pro_micro 16 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 14 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 15 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 18 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 19 GPIO_ACTIVE_HIGH>
+        ;
+};
