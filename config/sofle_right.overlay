@@ -6,7 +6,7 @@
  * Wiring: a jumper from the nice!nano's D4 pin to the column, e.g. the
  * column-side hot-swap pad of the 6 key.
  *
- * Remove this file once the controller is replaced; the shield default
+ * Remove this block once the controller is replaced; the shield default
  * uses D10 for this column.
  */
 
@@ -19,4 +19,52 @@
         , <&pro_micro 18 GPIO_ACTIVE_HIGH>
         , <&pro_micro 19 GPIO_ACTIVE_HIGH>
         ;
+};
+
+/*
+ * Cirque TM023023 trackpad, on the same I2C bus as the right-hand OLED. The
+ * OLED (0x3C) stays, so the corgi screen keeps working; the Cirque is at
+ * 0x2A, so the two don't clash.
+ *
+ * Wiring (TM023023 J1, 12-pin 0.5mm FFC):
+ *   pin 12 VDD  -> OLED header VCC (nice!nano switched 3.3V, in parallel)
+ *   pin 11 GND  -> OLED header GND (in parallel with the OLED)
+ *   pin  9 SCL  -> OLED header SCL (D3, P0.20, in parallel with the OLED)
+ *   pin 10 SDA  -> OLED header SDA (D2, P0.17, in parallel with the OLED)
+ *   pin  4 DR   -> nice!nano P1.01 (extra pad on the board; see TRACKPAD_DR_PIN)
+ * Most OLED modules already carry I2C pull-ups; add 4.7k from SDA and SCL to
+ * 3.3V only if yours doesn't. The bus runs at 400 kHz (set by nice_oled),
+ * which the Pinnacle supports.
+ *
+ * The DR wire is REQUIRED: Zephyr's cirque,pinnacle driver is interrupt-only
+ * and fails to initialise without data-ready-gpios.
+ */
+
+#include "sofle_trackpad.dtsi"
+
+/* Change this if you wire DR to a different free pin. */
+#define TRACKPAD_DR_PIN <&gpio1 1 GPIO_ACTIVE_LOW>
+
+&pro_micro_i2c {
+    status = "okay";
+
+    trackpad: trackpad@2a {
+        compatible = "cirque,pinnacle";
+        reg = <0x2a>;
+        /* Directly wired DR must be configured active low (see binding). */
+        data-ready-gpios = TRACKPAD_DR_PIN;
+        data-mode = "relative";
+        sensitivity = "4x";
+        sleep-mode-enable;
+        primary-tap-enable;
+        /* Uncomment to fix orientation once mounted:
+         * invert-x;
+         * invert-y;
+         * swap-xy;
+         */
+    };
+};
+
+&trackpad_split {
+    device = <&trackpad>;
 };
