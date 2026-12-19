@@ -1,0 +1,7 @@
+# Makes this repo a Zephyr module so ZMK's build finds the display shield
+# kept as a subtree in modules/nice-oled (ZMK's GitHub workflow loads the repo
+# root as a module when this file exists).
+name: zmq-config-sofle
+build:
+  settings:
+    board_root: modules/nice-oled

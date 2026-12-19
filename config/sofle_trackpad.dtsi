@@ -1,6 +1,6 @@
 /*
- * Azoteq TPS43 (IQS572, I2C) trackpad on the RIGHT half, wired to the OLED
- * header in place of the right-hand display.
+ * Azoteq TPS43 (IQS572, I2C) trackpad on the RIGHT half, sharing the I2C bus
+ * with the right-hand OLED.
  *
  * Shared by both halves: the right (peripheral) half forwards trackpad events
  * through the input split below, and the left (central) half receives them and

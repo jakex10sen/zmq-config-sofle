@@ -1,21 +1,48 @@
 /*
- * Right (peripheral) half: Azoteq TPS43 trackpad on the OLED header.
+ * Right half: the nice!nano's D10 pin is dead, so the innermost column
+ * (6, Y, H, N and the knob press) is wired to D4 instead. D4 is not
+ * connected to anything on the Sofle v2 PCB.
+ *
+ * Wiring: a jumper from the nice!nano's D4 pin to the column, e.g. the
+ * column-side hot-swap pad of the 6 key.
+ *
+ * Remove this block once the controller is replaced; the shield default
+ * uses D10 for this column.
+ */
+
+&kscan0 {
+    col-gpios
+        = <&pro_micro 4 GPIO_ACTIVE_HIGH>   /* was D10 */
+        , <&pro_micro 16 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 14 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 15 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 18 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 19 GPIO_ACTIVE_HIGH>
+        ;
+};
+
+/*
+ * Azoteq TPS43 trackpad, on the same I2C bus as the right-hand OLED. The
+ * OLED (0x3C) stays, so the corgi screen keeps working; the trackpad is
+ * at 0x74, so the two don't clash.
  * Part: TPS43-201B-S (ZIF connector, standard gestures, 0.2mm black Mylar
  * overlay, single packaged). Any TPS43 variant works with this config.
  *
  * Wiring (TPS43 J1, 6-pin ZIF; Azoteq datasheet rev 1.06, Table 2.1):
  *   pin 1 RDY   -> nice!nano P1.01 (extra pad; see TRACKPAD_RDY_PIN)
  *   pin 2 NRST  -> nice!nano P1.02 (extra pad; see TRACKPAD_RST_PIN)
- *   pin 3 GND   -> OLED header GND
- *   pin 4 VDDHI -> OLED header VCC (nice!nano switched 3.3V; module takes 1.65-3.6V)
- *   pin 5 SCL   -> OLED header SCL (D3, P0.20)
- *   pin 6 SDA   -> OLED header SDA (D2, P0.17)
+ *   pin 3 GND   -> OLED header GND  (in parallel with the OLED)
+ *   pin 4 VDDHI -> OLED header VCC  (nice!nano switched 3.3V; 1.65-3.6V)
+ *   pin 5 SCL   -> OLED header SCL  (D3, P0.20, in parallel with the OLED)
+ *   pin 6 SDA   -> OLED header SDA  (D2, P0.17, in parallel with the OLED)
  * Older datasheet revisions show a different J1 table; use rev 1.06 or later.
- * The datasheet doesn't list I2C pull-ups on the module, so add 4.7k from
- * SDA and SCL to 3.3V.
+ * Most OLED modules already carry I2C pull-ups; add 4.7k from SDA and SCL to
+ * 3.3V only if yours doesn't. The bus runs at 400 kHz (set by nice_oled),
+ * which the TPS43 supports.
  *
  * Both extra pads are unused by the Sofle, unlike D0/D1/D4, which the Sofle
- * PCB or shield already uses (D1 is the RGB underglow data line).
+ * PCB, the shield or the D10 workaround above already use (D1 is the RGB
+ * underglow data line).
  */
 
 #include "sofle_trackpad.dtsi"
@@ -27,11 +54,6 @@
  * high itself, so it must be declared ACTIVE_HIGH here.
  */
 #define TRACKPAD_RST_PIN <&gpio1 2 GPIO_ACTIVE_HIGH>
-
-/* The trackpad replaces the right-hand OLED on the header. */
-&oled {
-    status = "disabled";
-};
 
 &pro_micro_i2c {
     status = "okay";
